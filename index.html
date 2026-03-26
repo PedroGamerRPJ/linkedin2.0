@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="pt-pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SearchJob Pro | Encontre a sua próxima oportunidade</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        
+        :root {
+            --primary: #0a66c2;
+            --primary-hover: #004182;
+            --bg-body: #f3f2ef;
+            --card-bg: #ffffff;
+            --text-main: #191919;
+            --text-muted: #666666;
+            --border: #e0e0e0;
+        }
+
+        body.dark {
+            --bg-body: #000000;
+            --card-bg: #1d2226;
+            --text-main: #f9fafb;
+            --text-muted: #a1a1a1;
+            --border: #38434d;
+        }
+
+        body { 
+            font-family: 'Inter', sans-serif; 
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            transition: all 0.2s ease;
+        }
+
+        .job-card:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            border-color: var(--primary);
+        }
+
+        .nav-link {
+            position: relative;
+            color: var(--text-muted);
+            transition: color 0.2s;
+        }
+
+        .nav-link.active { color: var(--text-main); }
+        .nav-link.active::after {
+            content: '';
+            position: absolute;
+            bottom: -16px;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background-color: var(--text-main);
+        }
+
+        /* Esconder scrollbar mantendo funcionalidade */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        input focus, select focus { outline: 2px solid var(--primary); }
+    </style>
+</head>
+<body class="pb-20 md:pb-0">
+
+    <!-- LOGIN SCREEN (Minimalista) -->
+    <div id="login-screen" class="fixed inset-0 z-[1000] bg-[var(--bg-body)] flex items-center justify-center p-4">
+        <div class="bg-[var(--card-bg)] p-8 rounded-xl border border-[var(--border)] w-full max-w-md shadow-xl">
+            <div class="flex items-center gap-2 mb-8 justify-center">
+                <div class="bg-[#0a66c2] text-white p-2 rounded">
+                    <i data-lucide="briefcase" size="28"></i>
+                </div>
+                <h1 class="text-2xl font-bold tracking-tight">SearchJob <span class="text-[#0a66c2]">Pro</span></h1>
+            </div>
+            
+            <form onsubmit="doLogin(event)" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-semibold mb-1 text-[var(--text-muted)]">E-mail</label>
+                    <input type="email" id="email" required class="w-full p-3 rounded-lg border border-[var(--border)] bg-transparent outline-none" placeholder="nome@exemplo.com">
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold mb-1 text-[var(--text-muted)]">Palavra-passe</label>
+                    <input type="password" id="pass" required class="w-full p-3 rounded-lg border border-[var(--border)] bg-transparent outline-none" placeholder="••••••••">
+                </div>
+                <button type="submit" class="w-full bg-[#0a66c2] text-white font-bold py-3 rounded-full hover:bg-[#004182] transition">Entrar</button>
+            </form>
+            
+            <button onclick="doLogin(event, true)" class="w-full mt-4 text-[var(--text-muted)] text-sm font-medium hover:underline">Continuar como visitante</button>
+        </div>
+    </div>
+
+    <!-- MAIN APP -->
+    <div id="main-app" class="hidden">
+        
+        <!-- HEADER -->
+        <header class="sticky top-0 z-50 bg-[var(--card-bg)] border-b border-[var(--border)] px-4">
+            <div class="max-w-6xl mx-auto h-14 md:h-16 flex items-center justify-between">
+                
+                <div class="flex items-center gap-4 flex-1">
+                    <div class="bg-[#0a66c2] text-white p-1.5 rounded cursor-pointer" onclick="changeTab('home')">
+                        <i data-lucide="briefcase" size="22"></i>
+                    </div>
+                    
+                    <div class="relative w-full max-w-md hidden md:block">
+                        <i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size="18"></i>
+                        <input type="text" placeholder="Pesquisar por cargo, empresa ou cidade" class="w-full bg-[#edf3f8] dark:bg-[#121212] border-none rounded py-2 pl-10 text-sm focus:ring-1 focus:ring-gray-400 outline-none">
+                    </div>
+                </div>
+
+                <!-- Desktop Nav -->
+                <nav class="hidden md:flex items-center gap-8 h-full mr-6">
+                    <button onclick="changeTab('home')" class="nav-link active flex flex-col items-center" id="nav-home">
+                        <i data-lucide="home" size="22"></i>
+                        <span class="text-[11px] mt-1">Início</span>
+                    </button>
+                    <button onclick="changeTab('jobs')" class="nav-link flex flex-col items-center" id="nav-jobs">
+                        <i data-lucide="users" size="22"></i>
+                        <span class="text-[11px] mt-1">Vagas</span>
+                    </button>
+                    <button onclick="changeTab('msgs')" class="nav-link flex flex-col items-center" id="nav-msgs">
+                        <i data-lucide="message-square" size="22"></i>
+                        <span class="text-[11px] mt-1">Mensagens</span>
+                    </button>
+                    <button onclick="changeTab('notifs')" class="nav-link flex flex-col items-center" id="nav-notifs">
+                        <i data-lucide="bell" size="22"></i>
+                        <span class="text-[11px] mt-1">Notificações</span>
+                    </button>
+                </nav>
+
+                <div class="flex items-center gap-4 border-l border-[var(--border)] pl-6">
+                    <button onclick="toggleTheme()" class="text-[var(--text-muted)] hover:text-[var(--text-main)] transition">
+                        <i data-lucide="moon" id="theme-icon" size="20"></i>
+                    </button>
+                    <div class="w-8 h-8 rounded-full overflow-hidden border border-[var(--border)] cursor-pointer" onclick="toggleUserMenu()">
+                        <img src="https://i.pravatar.cc/100?u=user1" alt="Perfil">
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- LAYOUT -->
+        <main class="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-6 p-4 md:py-8">
+            
+            <!-- Left Column: Profile (Desktop Only) -->
+            <aside class="hidden md:block md:col-span-3 space-y-4">
+                <div class="bg-[var(--card-bg)] rounded-xl border border-[var(--border)] overflow-hidden">
+                    <div class="h-14 bg-gray-200 dark:bg-gray-700"></div>
+                    <div class="px-4 pb-4 -mt-8 text-center">
+                        <img src="https://i.pravatar.cc/100?u=user1" class="w-16 h-16 rounded-full border-4 border-[var(--card-bg)] mx-auto mb-2">
+                        <h3 class="font-bold text-base" id="user-display">Utilizador</h3>
+                        <p class="text-xs text-[var(--text-muted)]">Desenvolvedor Software</p>
+                    </div>
+                    <div class="border-t border-[var(--border)] p-4 space-y-2">
+                        <div class="flex justify-between text-xs font-semibold">
+                            <span class="text-[var(--text-muted)]">Visualizações do perfil</span>
+                            <span class="text-blue-600">42</span>
+                        </div>
+                        <div class="flex justify-between text-xs font-semibold">
+                            <span class="text-[var(--text-muted)]">Candidaturas ativas</span>
+                            <span class="text-blue-600">8</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-[var(--card-bg)] rounded-xl border border-[var(--border)] p-4">
+                    <h4 class="text-sm font-bold mb-3">Recentes</h4>
+                    <ul class="text-xs space-y-3 text-[var(--text-muted)]">
+                        <li class="flex items-center gap-2 hover:text-[var(--text-main)] cursor-pointer"><i data-lucide="hash" size="14"></i> javascript</li>
+                        <li class="flex items-center gap-2 hover:text-[var(--text-main)] cursor-pointer"><i data-lucide="hash" size="14"></i> remotejobs</li>
+                        <li class="flex items-center gap-2 hover:text-[var(--text-main)] cursor-pointer"><i data-lucide="users" size="14"></i> Frontend Portugal</li>
+                    </ul>
+                </div>
+            </aside>
+
+            <!-- Middle Column: Feed -->
+            <section class="col-span-1 md:col-span-9 lg:col-span-6 space-y-4">
+                
+                <!-- Filter bar (Mobile Search) -->
+                <div class="md:hidden bg-[var(--card-bg)] p-3 rounded-lg border border-[var(--border)]">
+                    <div class="relative">
+                        <i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size="18"></i>
+                        <input type="text" placeholder="Procurar vagas..." class="w-full bg-[var(--bg-body)] rounded-lg py-2 pl-10 text-sm outline-none">
+                    </div>
+                </div>
+
+                <div id="tab-home" class="space-y-4">
+                    <!-- Post Box -->
+                    <div class="bg-[var(--card-bg)] rounded-xl border border-[var(--border)] p-4">
+                        <div class="flex gap-3">
+                            <img src="https://i.pravatar.cc/100?u=user1" class="w-12 h-12 rounded-full">
+                            <button class="flex-1 text-left px-4 py-3 rounded-full border border-[var(--border)] text-[var(--text-muted)] text-sm font-medium hover:bg-gray-50 dark:hover:bg-gray-800 transition" onclick="showToast('Funcionalidade de postagem em breve')">
+                                Começar uma publicação...
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="feed-container" class="space-y-4">
+                        <!-- Vagas injetadas aqui -->
+                    </div>
+                </div>
+
+                <!-- Outras Abas (Simplificadas) -->
+                <div id="tab-jobs" class="hidden space-y-4">
+                    <h2 class="text-xl font-bold px-1">Vagas Recomendadas</h2>
+                    <div id="jobs-container" class="space-y-4"></div>
+                </div>
+
+                <div id="tab-msgs" class="hidden">
+                    <div class="bg-[var(--card-bg)] rounded-xl border border-[var(--border)] h-[500px] flex items-center justify-center text-[var(--text-muted)]">
+                        <div class="text-center">
+                            <i data-lucide="message-square" size="48" class="mx-auto mb-4 opacity-20"></i>
+                            <p class="font-medium">As suas mensagens aparecerão aqui.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="tab-notifs" class="hidden">
+                    <div id="notifs-container" class="space-y-2"></div>
+                </div>
+
+            </section>
+
+            <!-- Right Column: Suggestions (Desktop Only) -->
+            <aside class="hidden lg:block lg:col-span-3 space-y-4">
+                <div class="bg-[var(--card-bg)] rounded-xl border border-[var(--border)] p-4">
+                    <h4 class="font-bold text-sm mb-4">Adicionar ao seu feed</h4>
+                    <div class="space-y-4" id="suggestions-container"></div>
+                    <button class="mt-4 text-xs font-bold text-[var(--text-muted)] hover:text-blue-600 flex items-center gap-1">Ver todas as sugestões <i data-lucide="arrow-right" size="14"></i></button>
+                </div>
+                
+                <footer class="px-4 text-[10px] text-[var(--text-muted)] text-center space-y-2">
+                    <div class="flex flex-wrap justify-center gap-x-4 gap-y-1">
+                        <a href="#" class="hover:underline">Sobre</a>
+                        <a href="#" class="hover:underline">Acessibilidade</a>
+                        <a href="#" class="hover:underline">Privacidade</a>
+                        <a href="#" class="hover:underline">Termos</a>
+                    </div>
+                    <p>© 2024 SearchJob Pro Corporation</p>
+                </footer>
+            </aside>
+        </main>
+
+        <!-- MOBILE NAV BAR -->
+        <nav class="md:hidden fixed bottom-0 left-0 w-full bg-[var(--card-bg)] border-t border-[var(--border)] flex justify-around py-2 z-50">
+            <button onclick="changeTab('home')" class="flex flex-col items-center p-2 text-[var(--text-muted)] active-mob" id="mob-home">
+                <i data-lucide="home" size="24"></i>
+                <span class="text-[10px] mt-1">Início</span>
+            </button>
+            <button onclick="changeTab('jobs')" class="flex flex-col items-center p-2 text-[var(--text-muted)]" id="mob-jobs">
+                <i data-lucide="users" size="24"></i>
+                <span class="text-[10px] mt-1">Vagas</span>
+            </button>
+            <button onclick="changeTab('msgs')" class="flex flex-col items-center p-2 text-[var(--text-muted)]" id="mob-msgs">
+                <i data-lucide="message-square" size="24"></i>
+                <span class="text-[10px] mt-1">Mensagens</span>
+            </button>
+            <button onclick="changeTab('notifs')" class="flex flex-col items-center p-2 text-[var(--text-muted)]" id="mob-notifs">
+                <i data-lucide="bell" size="24"></i>
+                <span class="text-[10px] mt-1">Avisos</span>
+            </button>
+        </nav>
+    </div>
+
+    <!-- TOAST NOTIFICATION -->
+    <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 bg-gray-900 text-white px-6 py-3 rounded-lg shadow-2xl opacity-0 transition-opacity pointer-events-none z-[2000] text-sm font-medium"></div>
+
+    <script>
+        // Dados simulados
+        const mockJobs = [
+            { id: 1, title: "Frontend Developer (React)", company: "Global Tech", location: "Lisboa (Híbrido)", time: "Há 2 horas", logo: "GT" },
+            { id: 2, title: "UI/UX Designer Senior", company: "Creative Minds", location: "Remoto", time: "Há 5 horas", logo: "CM" },
+            { id: 3, title: "Backend Engineer (Node.js)", company: "Startup X", location: "Porto", time: "Há 1 dia", logo: "SX" },
+            { id: 4, title: "Product Manager", company: "Fintech Solutions", location: "Remoto", time: "Há 3 dias", logo: "FS" }
+        ];
+
+        const mockUsers = [
+            { id: 10, name: "Ana Martins", role: "Recrutadora na Global Tech" },
+            { id: 11, name: "João Santos", role: "Software Engineer @ Netflix" },
+            { id: 12, name: "Marta Oliveira", role: "Product Designer" }
+        ];
+
+        let isDarkMode = false;
+
+        function init() {
+            lucide.createIcons();
+            renderFeed();
+            renderSuggestions();
+        }
+
+        function doLogin(e, guest = false) {
+            if(e) e.preventDefault();
+            const user = guest ? "Visitante" : document.getElementById('email').value.split('@')[0];
+            document.getElementById('user-display').innerText = user;
+            
+            document.getElementById('login-screen').classList.add('hidden');
+            document.getElementById('main-app').classList.remove('hidden');
+            showToast(`Bem-vindo, ${user}!`);
+        }
+
+        function changeTab(tabId) {
+            // Hide all tabs
+            ['home', 'jobs', 'msgs', 'notifs'].forEach(id => {
+                document.getElementById(`tab-${id}`).classList.add('hidden');
+                document.getElementById(`nav-${id}`).classList.remove('active');
+                if(document.getElementById(`mob-${id}`)) {
+                    document.getElementById(`mob-${id}`).classList.remove('text-[var(--text-main)]');
+                    document.getElementById(`mob-${id}`).classList.add('text-[var(--text-muted)]');
+                }
+            });
+
+            // Show selected
+            document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+            document.getElementById(`nav-${tabId}`).classList.add('active');
+            
+            if(document.getElementById(`mob-${tabId}`)) {
+                document.getElementById(`mob-${tabId}`).classList.add('text-[var(--text-main)]');
+                document.getElementById(`mob-${tabId}`).classList.remove('text-[var(--text-muted)]');
+            }
+
+            if(tabId === 'jobs') renderJobsTab();
+            if(tabId === 'notifs') renderNotifs();
+            
+            window.scrollTo(0,0);
+        }
+
+        function toggleTheme() {
+            isDarkMode = !isDarkMode;
+            document.body.classList.toggle('dark');
+            const icon = document.getElementById('theme-icon');
+            icon.setAttribute('data-lucide', isDarkMode ? 'sun' : 'moon');
+            lucide.createIcons();
+        }
+
+        function renderFeed() {
+            const container = document.getElementById('feed-container');
+            container.innerHTML = mockJobs.map(job => `
+                <div class="bg-[var(--card-bg)] rounded-xl border border-[var(--border)] p-4 job-card transition cursor-pointer">
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="flex gap-3">
+                            <div class="w-12 h-12 bg-gray-100 dark:bg-gray-800 flex items-center justify-center font-bold text-gray-500 rounded text-lg">${job.logo}</div>
+                            <div>
+                                <h4 class="font-bold text-sm hover:text-blue-600 hover:underline">${job.title}</h4>
+                                <p class="text-xs text-[var(--text-main)]">${job.company}</p>
+                                <p class="text-[11px] text-[var(--text-muted)]">${job.location} • ${job.time}</p>
+                            </div>
+                        </div>
+                        <button class="text-[var(--text-muted)] hover:bg-gray-100 dark:hover:bg-gray-800 p-1 rounded-full">
+                            <i data-lucide="more-horizontal" size="20"></i>
+                        </button>
+                    </div>
+                    <div class="flex gap-2">
+                        <button class="flex-1 bg-[#0a66c2] text-white text-xs font-bold py-2 rounded-full hover:bg-[#004182] transition" onclick="showToast('Candidatura enviada para ${job.company}')">Candidatar-me</button>
+                        <button class="px-4 py-2 border border-[#0a66c2] text-[#0a66c2] text-xs font-bold rounded-full hover:bg-blue-50 dark:hover:bg-blue-900/20 transition">Guardar</button>
+                    </div>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        function renderJobsTab() {
+            const container = document.getElementById('jobs-container');
+            container.innerHTML = mockJobs.map(job => `
+                <div class="bg-[var(--card-bg)] p-4 rounded-xl border border-[var(--border)] flex gap-4">
+                     <div class="w-14 h-14 bg-gray-100 dark:bg-gray-800 flex items-center justify-center font-bold text-gray-400 rounded">${job.logo}</div>
+                     <div class="flex-1">
+                        <h4 class="font-bold text-blue-600 hover:underline cursor-pointer">${job.title}</h4>
+                        <p class="text-sm">${job.company}</p>
+                        <p class="text-xs text-[var(--text-muted)]">${job.location}</p>
+                        <p class="text-[10px] text-green-600 font-bold mt-1">Vaga ativa</p>
+                     </div>
+                </div>
+            `).join('');
+        }
+
+        function renderSuggestions() {
+            const container = document.getElementById('suggestions-container');
+            container.innerHTML = mockUsers.map(user => `
+                <div class="flex items-start justify-between gap-2">
+                    <div class="flex gap-3">
+                        <img src="https://i.pravatar.cc/100?u=user${user.id}" class="w-10 h-10 rounded-full">
+                        <div>
+                            <p class="text-xs font-bold leading-tight">${user.name}</p>
+                            <p class="text-[10px] text-[var(--text-muted)] mt-0.5 line-clamp-2">${user.role}</p>
+                        </div>
+                    </div>
+                    <button onclick="showToast('Pedido de conexão enviado para ${user.name}')" class="flex items-center gap-1 border border-[var(--text-muted)] text-[var(--text-muted)] text-[11px] font-bold px-3 py-1 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 transition">
+                        <i data-lucide="plus" size="14"></i> Seguir
+                    </button>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        function renderNotifs() {
+            const container = document.getElementById('notifs-container');
+            container.innerHTML = `
+                <div class="bg-[var(--card-bg)] p-4 border border-[var(--border)] rounded-lg flex gap-3 items-center">
+                    <div class="w-2 h-2 bg-blue-600 rounded-full"></div>
+                    <p class="text-sm"><strong>Ana Martins</strong> visualizou o seu perfil recentemente.</p>
+                </div>
+                <div class="bg-[var(--card-bg)] p-4 border border-[var(--border)] rounded-lg flex gap-3 items-center opacity-60">
+                    <div class="w-2 h-2 bg-transparent rounded-full"></div>
+                    <p class="text-sm">A sua candidatura para <strong>Global Tech</strong> foi recebida.</p>
+                </div>
+            `;
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.innerText = msg;
+            t.classList.remove('opacity-0');
+            t.classList.add('opacity-100');
+            setTimeout(() => {
+                t.classList.remove('opacity-100');
+                t.classList.add('opacity-0');
+            }, 3000);
+        }
+
+        window.onload = init;
+    </script>
+</body>
+</html>
